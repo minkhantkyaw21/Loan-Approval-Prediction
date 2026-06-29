@@ -1,16 +1,13 @@
-import joblib
 import numpy as np
 
-from app.config import settings
 from app.logger import logger
 from app.schemas.request import LoanRequest
-
-model = joblib.load(settings.MODEL_PATH)
+from app.services.model_service import get_model
 
 
 def predict(data: LoanRequest):
 
-    logger.info("Prediction request received.")
+    model = get_model()
 
     features = np.array([[
         data.Gender,
@@ -32,17 +29,13 @@ def predict(data: LoanRequest):
 
     confidence = max(probability) * 100
 
-    logger.info(f"Prediction Result : {prediction}")
+    logger.info(f"Prediction completed: {prediction}")
 
     return {
-        "success": True,
-        "message": "Prediction successful",
-        "data": {
-            "prediction": "Approved" if prediction == 1 else "Rejected",
-            "confidence": round(confidence, 2),
-            "probability": {
-                "Rejected": round(probability[0] * 100, 2),
-                "Approved": round(probability[1] * 100, 2)
-            }
+        "prediction": "Approved" if prediction else "Rejected",
+        "confidence": round(confidence, 2),
+        "probability": {
+            "Approved": round(probability[1] * 100, 2),
+            "Rejected": round(probability[0] * 100, 2)
         }
     }

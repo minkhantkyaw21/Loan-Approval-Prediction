@@ -1,19 +1,32 @@
 from fastapi import APIRouter
 
-from app.schemas.request import LoanRequest
 from app.core.predictor import predict
+from app.schemas.request import LoanRequest
+from app.schemas.response import ApiResponse
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/api/v1",
+    tags=["Loan Prediction"]
+)
 
 
 @router.get("/")
 def home():
     return {
-        "success": True,
-        "message": "Loan Prediction API is running."
+        "message": "Loan Prediction API v1"
     }
 
 
-@router.post("/predict")
+@router.post(
+    "/predict",
+    response_model=ApiResponse
+)
 def predict_loan(data: LoanRequest):
-    return predict(data)
+
+    result = predict(data)
+
+    return {
+        "success": True,
+        "message": "Prediction successful",
+        "data": result
+    }

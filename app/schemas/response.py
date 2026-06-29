@@ -1,9 +1,18 @@
 from pydantic import BaseModel
 
-class LoanResponse(BaseModel):
 
+class Probability(BaseModel):
+    Approved: float
+    Rejected: float
+
+
+class PredictionData(BaseModel):
     prediction: str
-
     confidence: float
+    probability: Probability
 
-    probability: dict
+
+class ApiResponse(BaseModel):
+    success: bool
+    message: str
+    data: PredictionData
