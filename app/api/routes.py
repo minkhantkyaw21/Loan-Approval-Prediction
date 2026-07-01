@@ -14,6 +14,14 @@ router = APIRouter(
 )
 
 
+@router.get("/")
+def home():
+    return {
+        "success": True,
+        "message": "Loan Prediction API v1"
+    }
+
+
 @router.post(
     "/predict",
     response_model=ApiResponse
